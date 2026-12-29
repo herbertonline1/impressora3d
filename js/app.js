@@ -1,7 +1,9 @@
 const SAMPLE_STORE_WHATSAPP = '5581992757332';
 const STORE_CONFIG = {
-  name: 'Ateliê 3D Fofinho',
+  name: 'Criatto & Afeto',
   whatsappNumber: 5581992757332, // Troque pelo número real: DDI + DDD + telefone, somente dígitos
+  instagramUrl: 'https://www.instagram.com/criattoeafeto/',
+  instagramDirectUrl: 'https://ig.me/m/criattoeafeto',
   currency: 'BRL',
   priceNote: 'Valor e prazo definitivos sujeitos à confirmação da loja.'
 };
@@ -19,9 +21,10 @@ const PALETTE = [
 
 // Adicione fotos em ./imagens/produtos/ e liste os caminhos no array images de cada produto.
 const CATALOG_PRODUCTS = [
-  { id: 'cat-letra', category: 'name', tab: 'name', preset: { text: 'LETRA' }, badge: 'Com Nome', name: 'Chaveiro Nome', price: 32.9, desc: 'Módulos arredondados com letras em relevo 3D, cordão e pingente de coração.', images: ['./imagens/produtos/LETRA.jpg'] },
+  { id: 'cat-letra', category: 'name', tab: 'name', preset: { text: 'LETRA' }, badge: 'Com Nome', name: 'Chaveiro Nome', price: 32.9, desc: 'Módulos arredondados com letras em relevo 3D, cordão e pingente de coração.', images: ['./imagens/produtos/LETRA.jpg', './imagens/produtos/chaveiros-criatto-afeto.png'] },
   { id: 'cat-bear-clicker', category: 'clicker', tab: 'clicker', preset: { model: 'bear' }, badge: 'Clicker', name: 'Clicker Ursinho Fofo', price: 29.5, desc: 'Botões físicos clicáveis com som mecânico e argola metálica.', images: ['./imagens/produtos/DINO.jpg'] },
   { id: 'cat-quad-clicker', category: 'clicker', tab: 'clicker', preset: { model: 'quad4' }, badge: 'Clicker', name: 'Clicker Quadrado 4 Teclas', price: 32.0, desc: 'Quatro switches táteis com cores independentes.', images: ['./imagens/produtos/URSO.jpg'] },
+  { id: 'cat-porta-lata', category: 'porta-lata', badge: 'Sob encomenda', name: 'Porta-lata 3D', quoteOnly: true, desc: 'Porta-lata térmico impresso em 3D. Consulte cores e encomendas pelo Instagram.', images: ['./imagens/produtos/porta-lata-personalizado.png'] },
   { id: 'cat-dragon', category: 'figure', tab: 'figure', preset: { figureModel: 'dragon' }, badge: 'Articulado', name: 'Dragãozinho Articulado', price: 55.0, desc: 'Corpo segmentado com demonstração de movimento em 3D.', images: ['./imagens/produtos/dragaozinho-articulado.jpg'] },
   { id: 'cat-sponge', category: 'figure', tab: 'figure', preset: { figureModel: 'sponge' }, badge: 'Figura', name: 'Esponja Quadrada Fofinha', price: 45.0, desc: 'Miniatura inspirada em personagens clássicos com cores editáveis.', images: ['./imagens/produtos/esponja-quadrada-fofinha.jpg'] },
   { id: 'cat-kitty', category: 'figure', tab: 'figure', preset: { figureModel: 'kitty' }, badge: 'Figura', name: 'Gatinha do Laço', price: 47.0, desc: 'Visual branco clássico com laço em destaque e acabamento PLA.', images: ['./imagens/produtos/gatinha-do-laco.jpg'] },
@@ -94,13 +97,18 @@ const DEFAULT_STATE = {
   bgTheme: 'pastel',
   soundEnabled: true,
   name: {
+    style: 'letters',
     text: 'LETRA',
+    joyconFrameColor: '#1E293B',
+    joyconCapColor: '#0F172A',
+    joyconGlyphColor: '#FFFFFF',
+    capColor: '#FCE7F3',
     sameFrameColor: true,
     selectedLetterIndex: 0,
     frameColors: ['#F9A8D4', '#C084FC', '#6EE7B7', '#FDE047', '#7DD3FC', '#FDA4AF'],
-    letterColor: '#B82972',
+    letterColor: '#A30A72',
     sameGlyphColor: true,
-    glyphColors: Array(12).fill('#B82972'),
+    glyphColors: Array(12).fill('#A30A72'),
     font: 'fredoka',
     finish: 'pla',
     cordColor: '#C084FC',
@@ -323,7 +331,7 @@ function renderProductGallery() {
   const nextButton = document.getElementById('productGalleryNext');
   if (!image || !title || !counter || !previousButton || !nextButton || !productGallery.product) return;
 
-  const fallback = `https://placehold.co/1200x900/F8F1F6/241B2B?text=${encodeURIComponent(productGallery.product.name)}`;
+  const fallback = `https://placehold.co/1200x900/FFF7FC/2E1733?text=${encodeURIComponent(productGallery.product.name)}`;
   image.onerror = () => {
     image.onerror = null;
     image.src = fallback;
@@ -367,31 +375,37 @@ function moveProductGallery(delta) {
 }
 
 function renderProductCard(prod, compact = false) {
-  const fallback = `https://placehold.co/600x420/F8F1F6/241B2B?text=${encodeURIComponent(prod.name)}`;
+  const fallback = `https://placehold.co/600x420/FFF7FC/2E1733?text=${encodeURIComponent(prod.name)}`;
   const images = getProductImages(prod);
   const primaryImage = images[0] || fallback;
   const customizeButton = prod.category === 'name'
-    ? `<button type="button" data-open-preset="${prod.id}" class="px-3 py-1.5 rounded-full bg-[#EFE7F5] text-[#5B3FD9] text-[11px] font-extrabold">Personalizar</button>`
+    ? `<button type="button" data-open-preset="${prod.id}" class="px-3 py-1.5 rounded-full bg-[#F2E4F5] text-[#5B3FD9] text-[11px] font-extrabold">Personalizar</button>`
     : '';
+  const badgeStyle = prod.quoteOnly
+    ? 'bg-[#FFF1C7] border-[#F0C000] text-[#9A4B00]'
+    : 'bg-white/95 border-[#F2C9E3] text-[#A30A72]';
+  const purchaseButton = prod.quoteOnly
+    ? `<a href="${STORE_CONFIG.instagramDirectUrl}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-gradient-to-r from-[#D000C0] to-[#8125B8] px-3 py-1.5 text-center text-[11px] font-extrabold text-white">Pedir pelo Direct</a>`
+    : `<button type="button" data-add-preset="${prod.id}" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#D000C0] to-[#8125B8] text-white text-[11px] font-extrabold">+ Carrinho</button>`;
   return `
     <article class="${compact ? 'min-w-[270px] sm:min-w-[300px] snap-start' : ''} glass-cute rounded-3xl overflow-hidden shadow-soft flex flex-col">
-      <div class="relative h-44 bg-[#F8F1F6] overflow-hidden">
+      <div class="relative h-44 bg-[#FFF7FC] overflow-hidden">
         <button type="button" data-open-product-gallery="${prod.id}" aria-label="Ver fotos de ${prod.name}" class="product-image-trigger absolute inset-0 w-full h-full cursor-zoom-in">
           <img src="${primaryImage}" alt="" onerror="this.onerror=null;this.src='${fallback}';" class="w-full h-full object-cover" />
           <span class="product-image-hint" aria-hidden="true">🔍 Ver fotos</span>
         </button>
-        <span class="absolute top-3 left-3 z-10 pointer-events-none px-3 py-1 rounded-full bg-white/95 border border-[#E6D5E2] text-[11px] font-extrabold text-[#B82972]">${prod.badge}</span>
+        <span class="absolute top-3 left-3 z-10 pointer-events-none px-3 py-1 rounded-full border text-[11px] font-extrabold ${badgeStyle}">${prod.badge}</span>
       </div>
       <div class="p-4 flex-1 flex flex-col justify-between gap-3">
         <div>
           <h3 class="font-display font-bold text-base text-kawaii-plum">${prod.name}</h3>
           <p class="text-xs text-kawaii-plumSoft font-semibold mt-1">${prod.desc}</p>
         </div>
-        <div class="flex items-center justify-between pt-2 border-t border-[#F1E6EE]">
-          <span class="font-display font-bold text-sm text-[#D9468F]">${formatBRL(prod.price)}</span>
+        <div class="flex items-center justify-between pt-2 border-t border-[#F1DCE9]">
+          <span class="font-display font-bold text-sm text-[#D000C0]">${prod.quoteOnly ? 'Sob consulta' : formatBRL(prod.price)}</span>
           <div class="flex items-center gap-1.5">
             ${customizeButton}
-            <button type="button" data-add-preset="${prod.id}" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-[#D9468F] to-[#7C5DFA] text-white text-[11px] font-extrabold">+ Carrinho</button>
+            ${purchaseButton}
           </div>
         </div>
       </div>
@@ -420,25 +434,32 @@ function computeEstimate() {
     const clean = cleanKeychainText(state.name.text);
     const len = Math.max(1, Array.from(clean).length);
     const summaryChars = Array.from(clean || 'LETRA');
-    const frameSummary = state.name.sameFrameColor
+    const isJoyCon = state.name.style === 'joycon';
+    const frameSummary = isJoyCon
+      ? state.name.joyconFrameColor
+      : state.name.sameFrameColor
       ? state.name.frameColors[0]
       : summaryChars.map((char, index) => `${char}: ${state.name.frameColors[index] || state.name.frameColors[0]}`).join(', ');
-    const glyphSummary = state.name.sameGlyphColor
+    const capSummary = isJoyCon ? state.name.joyconCapColor : state.name.capColor;
+    const glyphSummary = isJoyCon
+      ? state.name.joyconGlyphColor
+      : state.name.sameGlyphColor
       ? state.name.letterColor
       : summaryChars.map((char, index) => `${char}: ${getNameGlyphColor(index)}`).join(', ');
     const fontOption = NAME_FONT_OPTIONS.find((option) => option.value === state.name.font) || NAME_FONT_OPTIONS[0];
     const cfg = PRICING_CONFIG.nameKeychain;
     const acc = state.name.accessory !== 'none' ? (cfg.accessories[state.name.accessory] || 0) : 0;
     const price = cfg.base + len * cfg.perLetter + (cfg.finishes[state.name.finish] || 0) + acc;
+    const productName = isJoyCon ? 'Chaveiro Letras + Joy-Con' : 'Chaveiro com Nome';
     return {
-      productName: 'Chaveiro com Nome',
-      modelLabel: `${len} ${len === 1 ? 'letra' : 'letras'}`,
+      productName,
+      modelLabel: isJoyCon ? 'Letras com Joy-Con nas pontas' : `${len} ${len === 1 ? 'letra' : 'letras'}`,
       customName: clean || 'LETRA',
-      colorsSummary: `Fonte: ${fontOption.label} • Moldura: ${frameSummary} • Letras: ${glyphSummary} • Cordão: ${state.name.cordColor}`,
+      colorsSummary: `${isJoyCon ? 'Formato: Letras com Joy-Con • ' : ''}Fonte: ${fontOption.label} • Base: ${frameSummary} • Capa: ${capSummary} • Letra: ${glyphSummary} • Cordão: ${state.name.cordColor}`,
       buttonsCount: '-',
       accessory: state.name.accessory,
       price,
-      summary: `Chaveiro com Nome • "${clean || 'LETRA'}" (${len} letras) • ${state.name.finish.toUpperCase()}`
+      summary: `${productName} • "${clean || 'LETRA'}" (${len} letras) • ${state.name.finish.toUpperCase()}`
     };
   }
   if (state.tab === 'clicker') {
@@ -507,23 +528,23 @@ function renderCartDrawer() {
   totalEl.textContent = formatBRL(total);
 
   container.innerHTML = cart.map((item, idx) => `
-    <div class="bg-[#F8F1F6] border border-[#E6D5E2] rounded-2xl p-3.5 space-y-1.5">
+    <div class="bg-[#FFF7FC] border border-[#F2C9E3] rounded-2xl p-3.5 space-y-1.5">
       <div class="flex items-start gap-2">
-        ${item.preview ? `<img src="${escapeHTML(item.preview)}" alt="Prévia de ${escapeHTML(item.productName)}" class="w-16 h-16 shrink-0 rounded-xl border border-[#E6D5E2] object-cover bg-white" />` : ''}
+        ${item.preview ? `<img src="${escapeHTML(item.preview)}" alt="Prévia de ${escapeHTML(item.productName)}" class="w-16 h-16 shrink-0 rounded-xl border border-[#F2C9E3] object-cover bg-white" />` : ''}
         <div class="min-w-0 flex-1">
           <div class="font-display font-bold text-sm text-kawaii-plum">${escapeHTML(item.productName)}</div>
           <div class="text-[11px] font-bold text-kawaii-plumSoft">Modelo: ${escapeHTML(item.modelLabel)}${item.customName && item.customName !== '-' ? ` • Nome: ${escapeHTML(item.customName)}` : ''}</div>
         </div>
-        <button type="button" data-remove-cart="${idx}" class="shrink-0 text-xs font-bold text-[#D9468F]">Remover</button>
+        <button type="button" data-remove-cart="${idx}" class="shrink-0 text-xs font-bold text-[#D000C0]">Remover</button>
       </div>
       <div class="text-[11px] text-kawaii-plumSoft">${escapeHTML(item.colorsSummary)}</div>
       <div class="flex items-center justify-between pt-1">
         <div class="flex items-center gap-1.5">
-          <button type="button" data-qty-delta="${idx}|-1" class="w-6 h-6 rounded-full bg-white border border-[#E6D5E2] font-bold text-xs">-</button>
+          <button type="button" data-qty-delta="${idx}|-1" class="w-6 h-6 rounded-full bg-white border border-[#F2C9E3] font-bold text-xs">-</button>
           <span class="text-xs font-extrabold px-1">${item.qty || 1}</span>
-          <button type="button" data-qty-delta="${idx}|1" class="w-6 h-6 rounded-full bg-white border border-[#E6D5E2] font-bold text-xs">+</button>
+          <button type="button" data-qty-delta="${idx}|1" class="w-6 h-6 rounded-full bg-white border border-[#F2C9E3] font-bold text-xs">+</button>
         </div>
-        <span class="text-right"><span class="block text-[10px] font-semibold text-kawaii-plumSoft">${formatBRL(item.price)} cada</span><span class="font-display font-bold text-xs text-[#D9468F]">Subtotal: ${formatBRL(item.price * (item.qty || 1))}</span></span>
+        <span class="text-right"><span class="block text-[10px] font-semibold text-kawaii-plumSoft">${formatBRL(item.price)} cada</span><span class="font-display font-bold text-xs text-[#D000C0]">Subtotal: ${formatBRL(item.price * (item.qty || 1))}</span></span>
       </div>
     </div>
   `).join('');
@@ -577,7 +598,7 @@ async function checkoutWhatsApp() {
     showToast('Configure o WhatsApp comercial em STORE_CONFIG.whatsappNumber antes de finalizar.');
     return;
   }
-  const lines = ['Olá! Quero encomendar pelo Ateliê 3D Fofinho!'];
+  const lines = [`Olá! Quero encomendar pela ${STORE_CONFIG.name}!`];
   cart.forEach((item, i) => {
     lines.push(`${i + 1}. ${item.productName} (${item.modelLabel}) — Qtd: ${item.qty || 1} — Est. ${formatBRL(item.price * (item.qty || 1))}`);
     if (item.customName && item.customName !== '-') lines.push(`   Nome: ${item.customName}`);
@@ -597,7 +618,7 @@ async function checkoutWhatsApp() {
     try {
       if (navigator.canShare({ files: previewFiles })) {
         await navigator.share({
-          title: 'Pedido do Ateliê 3D Fofinho',
+          title: `Pedido — ${STORE_CONFIG.name}`,
           text: message,
           files: previewFiles
         });
@@ -624,7 +645,7 @@ function renderSwatches(containerId, currentColor, onSelect) {
   if (!el) return;
   el.innerHTML = PALETTE.map((hex) => {
     const active = hex.toLowerCase() === String(currentColor).toLowerCase();
-    return `<button type="button" data-hex="${hex}" class="w-7 h-7 rounded-full border-2 ${active ? 'border-[#241B2B] scale-110' : 'border-white'} shadow-sm" style="background:${hex}"></button>`;
+    return `<button type="button" data-hex="${hex}" class="w-7 h-7 rounded-full border-2 ${active ? 'border-[#2E1733] scale-110' : 'border-white'} shadow-sm" style="background:${hex}"></button>`;
   }).join('');
   el.querySelectorAll('button').forEach((btn) => {
     btn.addEventListener('click', () => onSelect(btn.dataset.hex));
@@ -636,7 +657,7 @@ function renderOptionButtons(containerId, options, currentVal, onSelect) {
   if (!el) return;
   el.innerHTML = options.map((opt) => {
     const active = opt.value === currentVal;
-    return `<button type="button" data-val="${opt.value}" class="px-3 py-2 rounded-xl text-xs font-bold border ${active ? 'bg-[#241B2B] text-white border-[#241B2B]' : 'bg-white text-kawaii-plum border-[#E6D5E2]'}">${opt.label}</button>`;
+    return `<button type="button" data-val="${opt.value}" class="px-3 py-2 rounded-xl text-xs font-bold border ${active ? 'bg-[#2E1733] text-white border-[#2E1733]' : 'bg-white text-kawaii-plum border-[#F2C9E3]'}">${opt.label}</button>`;
   }).join('');
   el.querySelectorAll('button').forEach((btn) => {
     btn.addEventListener('click', () => onSelect(btn.dataset.val));
@@ -646,7 +667,7 @@ function renderOptionButtons(containerId, options, currentVal, onSelect) {
 function syncAllUI() {
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     const active = btn.dataset.tab === state.tab;
-    btn.className = `tab-btn py-2.5 rounded-xl text-xs font-display font-bold ${active ? 'bg-gradient-to-r from-[#D9468F] to-[#7C5DFA] text-white shadow-sm' : 'text-kawaii-plumSoft'}`;
+    btn.className = `tab-btn py-2.5 rounded-xl text-xs font-display font-bold ${active ? 'bg-gradient-to-r from-[#D000C0] to-[#8125B8] text-white shadow-sm' : 'text-kawaii-plumSoft'}`;
   });
   document.getElementById('panelName').classList.toggle('hidden', state.tab !== 'name');
   document.getElementById('panelClicker').classList.toggle('hidden', state.tab !== 'clicker');
@@ -655,11 +676,28 @@ function syncAllUI() {
   document.getElementById('clickerHint').classList.toggle('hidden', state.tab !== 'clicker');
 
   const titleMap = { name: 'Chaveiro com Nome 3D', clicker: 'Chaveiro Clicker 3D', figure: 'Boneco 3D Personalizado' };
-  document.getElementById('viewportTitle').textContent = titleMap[state.tab] || 'Personalizador 3D';
+  document.getElementById('viewportTitle').textContent = state.tab === 'name' && state.name.style === 'joycon'
+    ? 'Chaveiro Letras + Joy-Con 3D'
+    : (titleMap[state.tab] || 'Personalizador 3D');
+  document.getElementById('nameHint').textContent = state.name.style === 'joycon'
+    ? '🎮 Letras 3D com um módulo Joy-Con em cada ponta.'
+    : '💡 Dica: clique em uma letra no 3D para animar e editar sua moldura.';
 
   // Name panel
   const inputName = document.getElementById('inputKeychainText');
   if (inputName && document.activeElement !== inputName) inputName.value = state.name.text;
+  const isJoyCon = state.name.style === 'joycon';
+  document.getElementById('frameColorLabel').textContent = 'Cor da base do botão';
+  document.getElementById('sameFrameColorControl').classList.toggle('hidden', isJoyCon);
+  document.getElementById('sameGlyphColorControl').classList.toggle('hidden', isJoyCon);
+  renderOptionButtons('nameStyleOptions', [
+    { value: 'letters', label: 'Letras 3D' },
+    { value: 'joycon', label: 'Letras + Joy-Con' }
+  ], state.name.style, (value) => {
+    state.name.style = value;
+    rebuildScene();
+    syncAllUI();
+  });
   const chkSame = document.getElementById('chkSameFrameColor');
   if (chkSame) chkSame.checked = state.name.sameFrameColor;
   const chkSameGlyph = document.getElementById('chkSameGlyphColor');
@@ -668,10 +706,10 @@ function syncAllUI() {
   const letterRow = document.getElementById('letterSelectorRow');
   const chars = Array.from(cleanKeychainText(state.name.text || 'LETRA'));
   if (letterRow) {
-    if ((!state.name.sameFrameColor || !state.name.sameGlyphColor) && chars.length) {
+    if (!isJoyCon && (!state.name.sameFrameColor || !state.name.sameGlyphColor) && chars.length) {
       letterRow.classList.remove('hidden');
       letterRow.classList.add('flex');
-      letterRow.innerHTML = `<span class="w-full text-[10px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft">Selecione a letra</span>${chars.map((ch, i) => `<button type="button" data-lidx="${i}" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${i === state.name.selectedLetterIndex ? 'bg-[#D9468F] text-white border-[#D9468F]' : 'bg-white text-kawaii-plum border-[#E6D5E2]'}">${ch}</button>`).join('')}`;
+      letterRow.innerHTML = `<span class="w-full text-[10px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft">Selecione a letra</span>${chars.map((ch, i) => `<button type="button" data-lidx="${i}" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${i === state.name.selectedLetterIndex ? 'bg-[#D000C0] text-white border-[#D000C0]' : 'bg-white text-kawaii-plum border-[#F2C9E3]'}">${ch}</button>`).join('')}`;
       letterRow.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
         state.name.selectedLetterIndex = Number(b.dataset.lidx);
         syncAllUI();
@@ -682,16 +720,28 @@ function syncAllUI() {
     }
   }
 
-  const activeFrameColor = state.name.sameFrameColor
-    ? state.name.frameColors[0]
-    : (state.name.frameColors[state.name.selectedLetterIndex] || state.name.frameColors[0]);
+  const activeFrameColor = isJoyCon
+    ? state.name.joyconFrameColor
+    : state.name.sameFrameColor
+      ? state.name.frameColors[0]
+      : (state.name.frameColors[state.name.selectedLetterIndex] || state.name.frameColors[0]);
 
   renderSwatches('swatchesFrame', activeFrameColor, (hex) => {
-    if (state.name.sameFrameColor) {
+    if (state.name.style === 'joycon') {
+      state.name.joyconFrameColor = hex;
+    } else if (state.name.sameFrameColor) {
       state.name.frameColors = state.name.frameColors.map(() => hex);
     } else {
       state.name.frameColors[state.name.selectedLetterIndex] = hex;
     }
+    rebuildScene();
+    syncAllUI();
+  });
+
+  const activeCapColor = isJoyCon ? state.name.joyconCapColor : state.name.capColor;
+  renderSwatches('swatchesCap', activeCapColor, (hex) => {
+    if (state.name.style === 'joycon') state.name.joyconCapColor = hex;
+    else state.name.capColor = hex;
     rebuildScene();
     syncAllUI();
   });
@@ -716,9 +766,11 @@ function syncAllUI() {
     }
   });
 
-  const selectedGlyphColor = getNameGlyphColor(state.name.selectedLetterIndex);
+  const selectedGlyphColor = isJoyCon ? state.name.joyconGlyphColor : getNameGlyphColor(state.name.selectedLetterIndex);
   renderSwatches('swatchesLetter', selectedGlyphColor, (hex) => {
-    if (state.name.sameGlyphColor) {
+    if (state.name.style === 'joycon') {
+      state.name.joyconGlyphColor = hex;
+    } else if (state.name.sameGlyphColor) {
       state.name.letterColor = hex;
     } else {
       state.name.glyphColors[state.name.selectedLetterIndex] = hex;
@@ -776,7 +828,7 @@ function syncAllUI() {
     btnEditor.innerHTML = Array.from({ length: btnCount }, (_, i) => `
       <div class="flex items-center gap-2">
         <span class="text-[11px] font-bold text-kawaii-plumSoft w-14">Botão ${i + 1}</span>
-        <input type="color" data-cbtn="${i}" value="${state.clicker.buttonColors[i] || '#F472B6'}" class="w-8 h-7 rounded cursor-pointer border border-[#E6D5E2]" />
+        <input type="color" data-cbtn="${i}" value="${state.clicker.buttonColors[i] || '#F472B6'}" class="w-8 h-7 rounded cursor-pointer border border-[#F2C9E3]" />
       </div>
     `).join('');
     btnEditor.querySelectorAll('input').forEach((inp) => {
@@ -823,7 +875,7 @@ function syncAllUI() {
   // BG buttons
   document.querySelectorAll('.bg-theme-btn').forEach((btn) => {
     const active = btn.dataset.bgTheme === state.bgTheme;
-    btn.className = `bg-theme-btn px-2.5 py-1 rounded-full text-[10px] font-bold ${active ? 'bg-[#D9468F] text-white' : 'bg-white border border-[#E6D5E2] text-kawaii-plum'}`;
+    btn.className = `bg-theme-btn px-2.5 py-1 rounded-full text-[10px] font-bold ${active ? 'bg-[#D000C0] text-white' : 'bg-white border border-[#F2C9E3] text-kawaii-plum'}`;
   });
 
   const soundBtn = document.getElementById('btnToggleSound');
@@ -922,7 +974,7 @@ function resizeThree() {
   renderer.setSize(w, h);
   if (state.tab === 'name' && productGroup) {
     const chars = Array.from(cleanKeychainText(state.name.text) || 'LETRA');
-    fitNameKeychainToViewport(chars.length * 1.12 - 0.16);
+    fitNameKeychainToViewport(state.name.style === 'joycon' ? chars.length * 1.08 + 3.08 : chars.length * 1.12 - 0.16);
   }
 }
 
@@ -951,12 +1003,12 @@ function captureProductPreview(title) {
   const drawHeight = source.height * scale;
   context.drawImage(source, (preview.width - drawWidth) / 2, 42 + (maxHeight - drawHeight) / 2, drawWidth, drawHeight);
 
-  context.fillStyle = '#241B2B';
+  context.fillStyle = '#2E1733';
   context.font = '700 18px Nunito, sans-serif';
   context.textAlign = 'left';
   context.textBaseline = 'middle';
   context.fillText('ATELIÊ 3D FOFINHO', 24, 24);
-  context.fillStyle = '#5C4D68';
+  context.fillStyle = '#6E536A';
   context.font = '700 14px Nunito, sans-serif';
   context.fillText(String(title || 'Produto personalizado').slice(0, 70), 24, 396, 592);
 
@@ -1064,15 +1116,8 @@ function createNameAccessory(type) {
   return group;
 }
 
-function buildNameKeychain() {
-  const raw = cleanKeychainText(state.name.text);
-  const chars = Array.from(raw || 'LETRA');
-  const tileW = 0.96, tileH = 1.08, tileD = 0.34, gap = 0.16;
+function buildNameLetterModules(chars, tileW, tileH, tileD, gap, startX, colorOverride) {
   const step = tileW + gap;
-  const totalW = chars.length * step - gap;
-  const startX = -totalW / 2 + tileW / 2;
-  fitNameKeychainToViewport(totalW);
-
   const tileGeo = new THREE.ExtrudeGeometry(createRoundedRectShape(tileW, tileH, 0.22), {
     depth: tileD,
     bevelEnabled: true,
@@ -1092,9 +1137,11 @@ function buildNameKeychain() {
     const modGroup = new THREE.Group();
     modGroup.position.set(startX + idx * step, 0, 0);
 
-    const frameColor = state.name.sameFrameColor
-      ? state.name.frameColors[0]
-      : (state.name.frameColors[idx] || state.name.frameColors[0]);
+    const frameColor = colorOverride
+      ? colorOverride.frame
+      : (state.name.sameFrameColor
+        ? state.name.frameColors[0]
+        : (state.name.frameColors[idx] || state.name.frameColors[0]));
     const frameMat = makeFinishMaterial(frameColor, state.name.finish);
 
     const tileMesh = new THREE.Mesh(tileGeo, frameMat);
@@ -1103,7 +1150,9 @@ function buildNameKeychain() {
     tileMesh.userData = { kind: 'nameLetter', index: idx, char: ch, baseZ: 0 };
     modGroup.add(tileMesh);
 
-    const capColor = new THREE.Color(frameColor).lerp(new THREE.Color('#FFFFFF'), 0.68);
+    const capColor = colorOverride
+      ? new THREE.Color(colorOverride.cap)
+      : new THREE.Color(state.name.capColor);
     const capMesh = new THREE.Mesh(capGeo, makeFinishMaterial(`#${capColor.getHexString()}`, state.name.finish));
     capMesh.position.set(0, 0, tileD - 0.015);
     capMesh.castShadow = true;
@@ -1112,7 +1161,8 @@ function buildNameKeychain() {
     modGroup.add(capMesh);
     interactiveMeshes.push(capMesh);
 
-    const glyphMesh = createKeyGlyphMesh(ch, getNameGlyphColor(idx), state.name.font);
+    const glyphColor = colorOverride ? colorOverride.glyph : getNameGlyphColor(idx);
+    const glyphMesh = createKeyGlyphMesh(ch, glyphColor, state.name.font);
     if (glyphMesh) {
       glyphMesh.position.set(0, 0, tileD + 0.2);
       glyphMesh.renderOrder = 1;
@@ -1130,8 +1180,17 @@ function buildNameKeychain() {
 
     productGroup.add(modGroup);
   });
+}
 
-  // Cordão + Argola
+function buildNameKeychain() {
+  const chars = Array.from(cleanKeychainText(state.name.text) || 'LETRA');
+  const tileW = 0.96, tileH = 1.08, tileD = 0.34, gap = 0.16;
+  const step = tileW + gap;
+  const totalW = chars.length * step - gap;
+  const startX = -totalW / 2 + tileW / 2;
+  fitNameKeychainToViewport(totalW);
+  buildNameLetterModules(chars, tileW, tileH, tileD, gap, startX);
+
   const ringMat = new THREE.MeshStandardMaterial({ color: getRingColor(state.name.ring), metalness: 0.85, roughness: 0.22 });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.085, 16, 32), ringMat);
   ring.position.set(startX - 1.25, 0, tileD / 2);
@@ -1151,6 +1210,96 @@ function buildNameKeychain() {
     const acc = createNameAccessory(state.name.accessory);
     acc.position.set(lastKeyRightEdge + 0.39, 0, tileD / 2);
     productGroup.add(acc);
+  }
+}
+
+function buildJoyConNameKeychain() {
+  const chars = Array.from(cleanKeychainText(state.name.text) || 'LETRA');
+  const tileW = 0.96, tileH = 1.08, tileD = 0.34, gap = 0.12;
+  const joyConW = 1.08, connectorGap = 0.12;
+  const step = tileW + gap;
+  const lettersWidth = chars.length * step - gap;
+  const totalWidth = lettersWidth + (joyConW * 2) + (connectorGap * 2);
+  const leftJoyConX = -totalWidth / 2 + joyConW / 2;
+  const rightJoyConX = totalWidth / 2 - joyConW / 2;
+  const firstLetterX = leftJoyConX + joyConW / 2 + connectorGap + tileW / 2;
+  const letterColors = {
+    frame: state.name.joyconFrameColor,
+    cap: state.name.joyconCapColor,
+    glyph: state.name.joyconGlyphColor
+  };
+  fitNameKeychainToViewport(totalWidth + 0.8);
+  buildNameLetterModules(chars, tileW, tileH, tileD, gap, firstLetterX, letterColors);
+
+  const joyConGeometry = new THREE.ExtrudeGeometry(createRoundedRectShape(joyConW, tileH, 0.28), {
+    depth: tileD,
+    bevelEnabled: true,
+    bevelThickness: 0.06,
+    bevelSize: 0.05,
+    bevelSegments: 3
+  });
+  const buttonMaterial = makeFinishMaterial('#1E293B', 'silk');
+  const addJoyConButton = (x, y, radius, material = buttonMaterial) => {
+    const button = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.08, 20), material);
+    button.rotation.x = Math.PI / 2;
+    button.position.set(x, y, tileD + 0.12);
+    button.castShadow = true;
+    productGroup.add(button);
+  };
+  const addJoyCon = (x, color, isLeft) => {
+    const joyCon = new THREE.Mesh(joyConGeometry, makeFinishMaterial(color, state.name.finish));
+    joyCon.position.set(x, 0, 0);
+    joyCon.castShadow = true;
+    joyCon.receiveShadow = true;
+    productGroup.add(joyCon);
+
+    addJoyConButton(x + (isLeft ? 0.25 : -0.25), isLeft ? 0.27 : -0.27, 0.16);
+    if (isLeft) {
+      [[-0.2, 0.23], [-0.2, -0.17], [-0.4, 0.03], [0, 0.03]].forEach(([dx, y]) => {
+        addJoyConButton(x + dx, y, 0.075);
+      });
+    } else {
+      [[0.18, 0.38], [0.38, 0.18], [-0.02, 0.18], [0.18, -0.02]].forEach(([dx, y]) => {
+        addJoyConButton(x + dx, y, 0.075);
+      });
+    }
+  };
+  addJoyCon(leftJoyConX, '#2DD4BF', true);
+  addJoyCon(rightJoyConX, '#F87171', false);
+
+  const connectorMaterial = makeFinishMaterial('#1E293B', state.name.finish);
+  [
+    leftJoyConX + joyConW / 2 + connectorGap / 2,
+    rightJoyConX - joyConW / 2 - connectorGap / 2
+  ].forEach((x) => {
+    const connector = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.075, 0.075, connectorGap + 0.16, 12),
+      connectorMaterial
+    );
+    connector.rotation.z = Math.PI / 2;
+    connector.position.set(x, 0, tileD / 2);
+    productGroup.add(connector);
+  });
+
+  const ringMat = new THREE.MeshStandardMaterial({ color: getRingColor(state.name.ring), metalness: 0.85, roughness: 0.22 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.075, 16, 32), ringMat);
+  ring.position.set(leftJoyConX - joyConW / 2 - 0.34, 0, tileD / 2);
+  productGroup.add(ring);
+  const cord = new THREE.Mesh(
+    new THREE.TorusGeometry(0.35, 0.065, 14, 28),
+    makeFinishMaterial(state.name.cordColor, 'silk')
+  );
+  cord.scale.set(1.2, 0.65, 1);
+  cord.position.set(leftJoyConX - joyConW / 2 - 0.12, 0, tileD / 2);
+  productGroup.add(cord);
+
+  if (state.name.accessory !== 'none') {
+    const connector = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.035, 10, 20), ringMat);
+    connector.position.set(rightJoyConX + joyConW / 2 + 0.12, 0, tileD / 2);
+    productGroup.add(connector);
+    const accessory = createNameAccessory(state.name.accessory);
+    accessory.position.set(rightJoyConX + joyConW / 2 + 0.39, 0, tileD / 2);
+    productGroup.add(accessory);
   }
 }
 
@@ -1300,7 +1449,10 @@ function rebuildScene() {
   interactiveMeshes = [];
   while (productGroup.children.length) productGroup.remove(productGroup.children[0]);
 
-  if (state.tab === 'name') buildNameKeychain();
+  if (state.tab === 'name') {
+    if (state.name.style === 'joycon') buildJoyConNameKeychain();
+    else buildNameKeychain();
+  }
   else if (state.tab === 'clicker') buildClicker();
   else buildFigure();
 
@@ -1465,7 +1617,7 @@ document.addEventListener('DOMContentLoaded', () => {
       activeCatalogFilter = btn.dataset.catalogFilter;
       document.querySelectorAll('.catalog-filter-btn').forEach((b) => {
         const act = b.dataset.catalogFilter === activeCatalogFilter;
-        b.className = `catalog-filter-btn px-4 py-2 rounded-full text-xs font-display font-bold ${act ? 'bg-gradient-to-r from-[#D9468F] to-[#7C5DFA] text-white shadow-sm' : 'bg-white border border-[#E6D5E2] text-kawaii-plumSoft hover:text-kawaii-plum'}`;
+        b.className = `catalog-filter-btn px-4 py-2 rounded-full text-xs font-display font-bold ${act ? 'bg-gradient-to-r from-[#D000C0] to-[#8125B8] text-white shadow-sm' : 'bg-white border border-[#F2C9E3] text-kawaii-plumSoft hover:text-kawaii-plum'}`;
       });
       renderCatalogGrid();
     });
