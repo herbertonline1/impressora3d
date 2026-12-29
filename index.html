@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ateliê 3D Fofinho — Chaveiros, Clickers e Bonecos 3D</title>
+
+  <!-- Fontes Kawaii Premium -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&family=Pacifico&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./js/tailwind.config.js"></script>
+
+  <!-- Three.js + OrbitControls + GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Toast de feedback -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 px-5 py-2.5 rounded-full bg-[#241B2B] text-white text-xs sm:text-sm font-bold shadow-lg"></div>
+
+  <!-- =====================================================================
+       VIEW 1: LANDING PAGE
+       ===================================================================== -->
+  <div id="landingView" class="flex flex-col min-h-screen">
+    <header class="landing-header sticky top-0 z-40 relative glass-strong-cute flex items-center justify-between">
+      <button type="button" data-go-landing class="landing-brand flex items-center gap-2.5 text-left">
+        <span class="landing-brand-mark rounded-2xl bg-gradient-to-br from-[#D9468F] to-[#7C5DFA] text-white flex items-center justify-center font-display font-bold">3D</span>
+        <div>
+          <div class="font-display font-bold text-sm sm:text-base leading-tight text-kawaii-plum">Ateliê 3D Fofinho</div>
+          <div class="landing-brand-subtitle text-[10px] font-bold text-kawaii-plumSoft hidden sm:block">Chaveiros, Clickers &amp; Bonecos</div>
+        </div>
+      </button>
+
+      <nav class="desktop-nav hidden md:flex" aria-label="Navegação principal">
+        <a href="#inicio" aria-current="page">Início</a>
+        <a href="#colecao">Carrossel</a>
+        <button type="button" data-open-catalog>Catálogo</button>
+        <a href="#bastidores">Diferenciais</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="landing-actions flex items-center gap-2">
+        <button id="mobileMenuToggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileMenu" class="landing-menu-toggle md:hidden w-10 h-10 rounded-2xl bg-gradient-to-br from-[#D9468F] to-[#7C5DFA] text-white font-bold text-lg">☰</button>
+        <button id="btnOpenCartLanding" type="button" aria-label="Abrir carrinho" class="landing-cart-button btn-pill-cute relative flex items-center gap-1.5 px-3 py-2 sm:px-3.5 rounded-full bg-white border text-xs font-bold text-kawaii-plum">
+          <span>🛍️</span>
+          <span class="hidden sm:inline">Carrinho</span>
+          <span id="cartCountLanding" class="min-w-[20px] h-5 px-1.5 rounded-full bg-[#D9468F] text-white text-[11px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button type="button" data-open-customizer="name" class="btn-pill-cute hidden sm:inline-flex px-4 py-2 rounded-full bg-gradient-to-r from-[#D9468F] to-[#7C5DFA] text-white font-display font-bold text-xs shadow-pill">Crie o Seu 💖</button>
+      </div>
+      <nav id="mobileMenu" class="hidden md:hidden absolute top-full left-0 right-0 p-3 glass-strong-cute shadow-card rounded-b-2xl">
+        <div class="flex items-center justify-between px-3 pb-2 mb-1 border-b border-[#F1E1EC]">
+          <span class="font-display font-bold text-sm text-kawaii-plum">Explore a loja</span>
+          <span class="text-xs font-bold text-[#D9468F]">feito com carinho ✿</span>
+        </div>
+        <a href="#inicio" class="mobile-nav-link" data-mobile-menu-close><span class="mr-2">🏠</span>Início</a>
+        <a href="#colecao" class="mobile-nav-link" data-mobile-menu-close><span class="mr-2">🌸</span>Produtos em destaque</a>
+        <button type="button" data-open-catalog class="mobile-nav-link"><span class="mr-2">🛍️</span>Catálogo completo</button>
+        <a href="#bastidores" class="mobile-nav-link" data-mobile-menu-close><span class="mr-2">✨</span>Diferenciais</a>
+        <a href="#faq" class="mobile-nav-link" data-mobile-menu-close><span class="mr-2">💬</span>Perguntas frequentes</a>
+        <div class="mt-2 border-t border-[#F1E1EC] pt-3">
+          <button type="button" data-open-customizer="name" class="mobile-menu-cta">✨ Crie o seu chaveiro 💖</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 space-y-12">
+      <!-- Impressora LETRA animada no topo (sem travar scroll) -->
+      <section id="inicio" class="glass-cute rounded-[30px] p-5 sm:p-8 shadow-card space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-[#F9D6E8] text-[#B82972] text-xs font-extrabold uppercase tracking-wider">Impressora 3D em Ação</span>
+            <h1 class="font-display font-bold text-3xl sm:text-4xl text-kawaii-plum leading-tight">Suas fofuras favoritas impressas em 3D.</h1>
+            <p class="text-sm text-kawaii-plumSoft font-semibold">Animação contínua no topo imprimindo o chaveiro <strong>LETRA</strong> camada por camada, sem travar a rolagem.</p>
+
+            <div class="bg-[#F8F1F6] border border-[#E6D5E2] rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between text-xs font-extrabold">
+                <span class="text-kawaii-plum">🌸 Chaveiro: LETRA</span>
+                <span id="printerPctText" class="text-[#D9468F]">0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-white border border-[#E6D5E2] overflow-hidden">
+                <div id="printerProgressBar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#D9468F] to-[#7C5DFA]"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-white rounded-xl p-2 border border-[#E6D5E2]">
+                  <div class="text-[10px] font-bold text-kawaii-plumSoft">CAMADA</div>
+                  <div id="printerLayerText" class="font-display font-bold text-xs text-kawaii-plum">0 / 60</div>
+                </div>
+                <div class="bg-white rounded-xl p-2 border border-[#E6D5E2]">
+                  <div class="text-[10px] font-bold text-kawaii-plumSoft">MÓDULOS</div>
+                  <div id="printerModulesText" class="font-display font-bold text-xs text-[#7C5DFA]">0 / 6</div>
+                </div>
+                <div class="bg-white rounded-xl p-2 border border-[#E6D5E2]">
+                  <div class="text-[10px] font-bold text-kawaii-plumSoft">MESA</div>
+                  <div class="font-display font-bold text-xs text-[#16A34A]">60°C</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" data-open-customizer="name" class="btn-pill-cute px-5 py-2.5 rounded-full bg-gradient-to-r from-[#D9468F] to-[#7C5DFA] text-white font-display font-bold text-xs shadow-pill">Personalizar o meu nome ✨</button>
+              <button type="button" data-open-catalog class="btn-pill-cute px-4 py-2.5 rounded-full bg-white border border-[#E6D5E2] text-kawaii-plum font-display font-bold text-xs">Ver Catálogo</button>
+              <button id="btnTogglePrinterAnim" type="button" class="btn-pill-cute px-4 py-2.5 rounded-full bg-white border border-[#E6D5E2] text-kawaii-plum font-display font-bold text-xs">⏸ Pausar</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="relative h-[280px] sm:h-[330px] rounded-[24px] bg-gradient-to-b from-[#FFFFFF] via-[#F9F2F8] to-[#EFE7F5] border border-[#E6D5E2] overflow-hidden flex items-end justify-center p-4">
+              <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 border border-[#E6D5E2] text-[11px] font-extrabold text-kawaii-plumSoft">PLA+ Alto Contraste</div>
+              <div id="printerFinishSparkle" class="opacity-0 transition-opacity duration-300 absolute top-4 right-4 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-xs font-extrabold">✨ Pronto!</div>
+
+              <div id="letraClipLayer" class="letra-layer-clip relative z-10 mb-10 flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-2xl bg-white/90 border border-[#E6D5E2] shadow-soft">
+                <span class="w-5 h-5 rounded-full border-4 border-slate-400 inline-block"></span>
+                <span class="w-8 h-9 sm:w-10 sm:h-11 rounded-xl bg-[#F472B6] text-white font-display font-bold flex items-center justify-center shadow">L</span>
+                <span class="w-8 h-9 sm:w-10 sm:h-11 rounded-xl bg-[#C4B5FD] text-[#241B2B] font-display font-bold flex items-center justify-center shadow">E</span>
+                <span class="w-8 h-9 sm:w-10 sm:h-11 rounded-xl bg-[#6EE7B7] text-[#241B2B] font-display font-bold flex items-center justify-center shadow">T</span>
+                <span class="w-8 h-9 sm:w-10 sm:h-11 rounded-xl bg-[#FDE047] text-[#241B2B] font-display font-bold flex items-center justify-center shadow">R</span>
+                <span class="w-8 h-9 sm:w-10 sm:h-11 rounded-xl bg-[#7DD3FC] text-[#241B2B] font-display font-bold flex items-center justify-center shadow">A</span>
+                <span class="text-lg">💗</span>
+              </div>
+
+              <div id="printerGantryRail" class="pointer-events-none absolute left-6 right-6 bottom-[16%] h-1.5 rounded-full bg-gradient-to-r from-[#C4B5FD] via-[#F472B6] to-[#C4B5FD] z-20">
+                <div id="printerNozzleHead" class="absolute -top-3 left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-white border-2 border-[#D9468F] shadow-md flex items-center justify-center text-xs">
+                  <span>🎀</span>
+                  <span id="nozzleGlow" class="opacity-0 transition-opacity absolute -bottom-1.5 w-2.5 h-2.5 rounded-full bg-[#D9468F] blur-[2px]"></span>
+                </div>
+              </div>
+
+              <div class="absolute bottom-3 left-6 right-6 h-4 rounded-full bg-[#E6D5E2] border border-[#D4BED0]"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Carrossel de produtos -->
+      <section id="colecao" class="space-y-4 reveal">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-[#EFE7F5] text-[#5B3FD9] text-xs font-extrabold uppercase tracking-wider">Destaques</span>
+            <h2 class="font-display font-bold text-2xl sm:text-3xl text-kawaii-plum mt-1">Produtos em destaque</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnCarouselPrev" type="button" class="w-10 h-10 rounded-full bg-white border border-[#E6D5E2] font-bold text-kawaii-plum">←</button>
+            <button id="btnCarouselNext" type="button" class="w-10 h-10 rounded-full bg-white border border-[#E6D5E2] font-bold text-kawaii-plum">→</button>
+            <button type="button" data-open-catalog class="btn-pill-cute px-4 py-2.5 rounded-full bg-white border border-[#E6D5E2] text-xs font-display font-bold text-kawaii-plum">Ver Catálogo Completo</button>
+          </div>
+        </div>
+        <div id="carouselTrack" class="flex gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 custom-scroll"></div>
+      </section>
+
+      <!-- Diferenciais do Ateliê -->
+      <section id="bastidores" class="grid grid-cols-1 md:grid-cols-3 gap-5 reveal">
+        <div class="glass-cute rounded-3xl p-6 shadow-soft space-y-2">
+          <div class="text-2xl">🧩</div>
+          <h3 class="font-display font-bold text-lg text-kawaii-plum">Módulos 3D Reais</h3>
+          <p class="text-sm text-kawaii-plumSoft font-semibold">Cada letra tem relevo tridimensional, bordas arredondadas e clique interativo no visualizador.</p>
+        </div>
+        <div class="glass-cute rounded-3xl p-6 shadow-soft space-y-2">
+          <div class="text-2xl">🔘</div>
+          <h3 class="font-display font-bold text-lg text-kawaii-plum">Clickers com Som</h3>
+          <p class="text-sm text-kawaii-plumSoft font-semibold">Teste os botões diretamente na cena 3D com animação GSAP e som mecânico sintetizado.</p>
+        </div>
+        <div class="glass-cute rounded-3xl p-6 shadow-soft space-y-2">
+          <div class="text-2xl">🐉</div>
+          <h3 class="font-display font-bold text-lg text-kawaii-plum">Bonecos &amp; Personagens</h3>
+          <p class="text-sm text-kawaii-plumSoft font-semibold">Ursinho, Gatinho, Coelhinho, Cachorrinho, Dragão Articulado, Esponja Quadrada, Gatinha do Laço e Encanador Vermelho.</p>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="glass-cute rounded-[28px] p-6 sm:p-8 shadow-card space-y-4 reveal">
+        <h2 class="font-display font-bold text-2xl text-kawaii-plum">Perguntas frequentes</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="bg-[#F8F1F6] rounded-2xl p-4 border border-[#E6D5E2]">
+            <div class="font-display font-bold text-kawaii-plum">Como funciona o pedido pelo WhatsApp?</div>
+            <p class="text-kawaii-plumSoft font-semibold mt-1">Adicione suas peças ao carrinho e clique em finalizar para gerar uma mensagem pronta com cores, nome e acessórios.</p>
+          </div>
+          <div class="bg-[#F8F1F6] rounded-2xl p-4 border border-[#E6D5E2]">
+            <div class="font-display font-bold text-kawaii-plum">O carrinho fica salvo se eu atualizar a página?</div>
+            <p class="text-kawaii-plumSoft font-semibold mt-1">Sim! Tudo é salvo automaticamente no navegador via localStorage.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="py-6 px-4 text-center text-xs font-bold text-kawaii-plumSoft border-t border-[#E6D5E2] bg-white">
+      © 2026 Ateliê 3D Fofinho — Feito com muito carinho 🌸
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 2: PÁGINA DEDICADA DO CATÁLOGO
+       ===================================================================== -->
+  <div id="catalogView" class="hidden flex-col min-h-screen">
+    <header class="sticky top-0 z-40 glass-strong-cute px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button id="btnBackFromCatalog" type="button" class="back-home-btn">
+          <span class="back-home-icon">←</span>
+          <span>Voltar ao início</span>
+        </button>
+        <h2 class="font-display font-bold text-base sm:text-lg text-kawaii-plum">Catálogo Completo 3D</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" data-open-cart-drawer class="btn-pill-cute relative flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#E6D5E2] text-xs font-bold text-kawaii-plum">
+          <span>🛍️</span>
+          <span>Carrinho</span>
+          <span id="cartCountCatalog" class="min-w-[20px] h-5 px-1.5 rounded-full bg-[#D9468F] text-white text-[11px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button type="button" data-open-customizer="name" class="btn-pill-cute px-4 py-2 rounded-full bg-gradient-to-r from-[#D9468F] to-[#7C5DFA] text-white font-display font-bold text-xs shadow-pill">Crie o Seu 💖</button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-[#F9D6E8] text-[#B82972] text-xs font-extrabold uppercase tracking-wider">Página do Catálogo</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-kawaii-plum">Todos os produtos do ateliê</h2>
+          <p class="text-sm text-kawaii-plumSoft font-semibold">Escolha um modelo pronto para adicionar ao carrinho. Apenas o chaveiro de letras pode ser personalizado.</p>
+        </div>
+
+        <div id="catalogFilters" class="flex flex-wrap gap-2">
+          <button type="button" data-catalog-filter="all" class="catalog-filter-btn px-4 py-2 rounded-full text-xs font-display font-bold bg-gradient-to-r from-[#D9468F] to-[#7C5DFA] text-white shadow-sm">Todos</button>
+          <button type="button" data-catalog-filter="name" class="catalog-filter-btn px-4 py-2 rounded-full text-xs font-display font-bold bg-white border border-[#E6D5E2] text-kawaii-plumSoft hover:text-kawaii-plum">Com Nome</button>
+          <!-- <button type="button" data-catalog-filter="clicker" class="catalog-filter-btn px-4 py-2 rounded-full text-xs font-display font-bold bg-white border border-[#E6D5E2] text-kawaii-plumSoft hover:text-kawaii-plum">Clickers</button>
+          <button type="button" data-catalog-filter="figure" class="catalog-filter-btn px-4 py-2 rounded-full text-xs font-display font-bold bg-white border border-[#E6D5E2] text-kawaii-plumSoft hover:text-kawaii-plum">Bonecos 3D</button> -->
+        </div>
+      </div>
+
+      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 3: PERSONALIZADOR 3D INTERATIVO
+       ===================================================================== -->
+  <div id="customizerView" class="hidden flex-col min-h-screen">
+    <header class="sticky top-0 z-40 glass-strong-cute px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button id="btnBackToLanding" type="button" class="back-home-btn">
+          <span class="back-home-icon">←</span>
+          <span>Voltar ao início</span>
+        </button>
+        <h2 class="font-display font-bold text-base sm:text-lg text-kawaii-plum">Personalizador 3D</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" data-open-catalog class="btn-pill-cute px-3.5 py-2 rounded-full bg-white border border-[#E6D5E2] text-xs font-bold text-kawaii-plum">Catálogo</button>
+        <button id="btnResetConfig" type="button" class="btn-pill-cute px-3.5 py-2 rounded-full bg-white border border-[#E6D5E2] text-xs font-bold text-kawaii-plum">Reiniciar</button>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col lg:flex-row">
+      <!-- Painel esquerdo -->
+      <aside class="w-full lg:w-[390px] xl:w-[420px] glass-cute border-r border-[#E6D5E2] p-4 sm:p-5 space-y-5 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto custom-scroll">
+        <div class="grid grid-cols-3 gap-2 bg-[#F8F1F6] p-1.5 rounded-2xl border border-[#E6D5E2]">
+          <button type="button" data-tab="name" class="tab-btn py-2.5 rounded-xl text-xs font-display font-bold bg-gradient-to-r from-[#D9468F] to-[#7C5DFA] text-white shadow-sm">Com Nome</button>
+          <!-- <button type="button" data-tab="clicker" class="tab-btn py-2.5 rounded-xl text-xs font-display font-bold text-kawaii-plumSoft">Clicker</button>
+          <button type="button" data-tab="figure" class="tab-btn py-2.5 rounded-xl text-xs font-display font-bold text-kawaii-plumSoft">Boneco 3D</button> -->
+        </div>
+
+        <!-- Aba Com Nome -->
+        <div id="panelName" class="space-y-4">
+          <div>
+            <label for="inputKeychainText" class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Nome do chaveiro (máx. 12)</label>
+            <input id="inputKeychainText" type="text" maxlength="24" value="LETRA" autocomplete="off" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-[#E6D5E2] text-sm font-bold text-kawaii-plum focus:outline-none focus:ring-2 focus:ring-[#D9468F]" />
+            <div class="mt-3">
+              <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Fonte das letras</span>
+              <div id="nameFontOptions" class="grid grid-cols-2 gap-2"></div>
+            </div>
+            <div class="mt-2">
+              <span class="block text-[10px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Adicionar símbolo</span>
+              <div id="keychainSymbolOptions" class="flex flex-wrap gap-1.5">
+                <button type="button" data-key-symbol="♥" aria-label="Adicionar coração" class="w-9 h-9 rounded-xl bg-white border border-[#E6D5E2] text-lg hover:border-[#D9468F]">♥</button>
+                <button type="button" data-key-symbol="♡" aria-label="Adicionar coração vazado" class="w-9 h-9 rounded-xl bg-white border border-[#E6D5E2] text-lg hover:border-[#D9468F]">♡</button>
+                <button type="button" data-key-symbol="★" aria-label="Adicionar estrela" class="w-9 h-9 rounded-xl bg-white border border-[#E6D5E2] text-lg hover:border-[#D9468F]">★</button>
+                <button type="button" data-key-symbol="☆" aria-label="Adicionar estrela vazada" class="w-9 h-9 rounded-xl bg-white border border-[#E6D5E2] text-lg hover:border-[#D9468F]">☆</button>
+                <button type="button" data-key-symbol="✦" aria-label="Adicionar brilho" class="w-9 h-9 rounded-xl bg-white border border-[#E6D5E2] text-lg hover:border-[#D9468F]">✦</button>
+                <button type="button" data-key-symbol="✧" aria-label="Adicionar brilho vazado" class="w-9 h-9 rounded-xl bg-white border border-[#E6D5E2] text-lg hover:border-[#D9468F]">✧</button>
+                <button type="button" data-key-symbol="✨" aria-label="Adicionar estrelinhas" class="w-9 h-9 rounded-xl bg-white border border-[#E6D5E2] text-lg hover:border-[#D9468F]">✨</button>
+              </div>
+              <p class="mt-1 text-[10px] font-semibold text-kawaii-plumSoft">Até 12 letras, números ou símbolos.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft">Cor da moldura</span>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-kawaii-plum cursor-pointer">
+              <input id="chkSameFrameColor" type="checkbox" checked class="accent-[#D9468F]" />
+              <span>Mesma cor em todas</span>
+            </label>
+          </div>
+
+          <div id="letterSelectorRow" aria-label="Selecione a letra para personalizar" class="hidden flex-wrap gap-1.5"></div>
+          <div id="swatchesFrame" class="flex flex-wrap gap-2"></div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor interna das letras</span>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-kawaii-plum cursor-pointer mb-2">
+              <input id="chkSameGlyphColor" type="checkbox" checked class="accent-[#D9468F]" />
+              <span>Mesma cor em todas as letras</span>
+            </label>
+            <div id="swatchesLetter" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Acabamento</span>
+            <div id="finishOptions" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor do cordão</span>
+            <div id="swatchesCord" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Argola metálica</span>
+            <div id="ringOptions" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Acessório</span>
+            <div id="accessoryNameOptions" class="grid grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Aba Clicker -->
+        <div id="panelClicker" class="hidden space-y-4">
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Modelo do Clicker</span>
+            <div id="clickerModelOptions" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Formato dos botões</span>
+            <div id="buttonShapeOptions" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor da estrutura</span>
+            <div id="swatchesClickerBody" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor de cada botão</span>
+            <div id="clickerButtonsColorEditor" class="space-y-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor dos detalhes</span>
+            <div id="swatchesClickerDetail" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Argola metálica</span>
+            <div id="clickerRingOptions" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Acessório</span>
+            <div id="accessoryClickerOptions" class="grid grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Aba Boneco 3D -->
+        <div id="panelFigure" class="hidden space-y-4">
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Personagem</span>
+            <div id="figureModelOptions" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor principal do corpo</span>
+            <div id="swatchesFigBody" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor secundária</span>
+            <div id="swatchesFigSecondary" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor das orelhas</span>
+            <div id="swatchesFigEars" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor dos olhos</span>
+            <div id="swatchesFigEyes" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor da barriga</span>
+            <div id="swatchesFigBelly" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Cor dos detalhes</span>
+            <div id="swatchesFigDetail" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Acessório</span>
+            <div id="figureAccessoryOptions" class="grid grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-kawaii-plumSoft mb-1.5">Tamanho</span>
+            <div id="figureSizeOptions" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <button id="btnDemoArticulation" type="button" class="w-full py-2.5 rounded-2xl bg-[#EFE7F5] hover:bg-[#E4D7F0] text-[#5B3FD9] font-display font-bold text-xs">
+            ✨ Demonstrar movimento
+          </button>
+        </div>
+      </aside>
+
+      <!-- Visualizador 3D -->
+      <section id="viewportSection" class="relative flex-1 min-h-[440px] lg:min-h-[calc(100vh-4rem)] overflow-hidden flex flex-col justify-between">
+        <div class="viewport-toolbar relative z-10 p-3 sm:p-4 flex flex-wrap items-start justify-between gap-2">
+          <div class="viewport-toolbar-copy flex flex-col gap-2 max-w-[75%]">
+            <div class="glass-cute px-3.5 py-1.5 rounded-full flex items-center gap-2 w-fit">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#D9468F]"></span>
+              <span id="viewportTitle" class="text-xs font-display font-bold text-kawaii-plum">Chaveiro com Nome 3D</span>
+            </div>
+            <div id="nameHint" class="glass-cute px-3.5 py-1.5 rounded-2xl text-[11px] font-bold text-kawaii-plumSoft w-fit">💡 Dica: clique em uma letra no 3D para animar e editar sua moldura.</div>
+            <div id="clickerHint" class="hidden glass-cute px-3.5 py-1.5 rounded-2xl text-[11px] font-bold text-kawaii-plumSoft w-fit">🔘 Clique ou toque nos botões do Clicker no 3D!</div>
+          </div>
+
+          <div class="viewport-toolbar-controls flex flex-col items-end gap-2">
+            <div class="viewport-actions flex flex-col gap-1.5">
+              <button id="btnResetCamera" type="button" title="Resetar câmera" class="w-10 h-10 rounded-full glass-cute flex items-center justify-center text-sm font-bold text-kawaii-plum">↻</button>
+              <button id="btnFullscreen" type="button" title="Tela cheia" class="w-10 h-10 rounded-full glass-cute flex items-center justify-center text-sm font-bold text-kawaii-plum">⛶</button>
+              <button id="btnToggleSound" type="button" title="Som" class="w-10 h-10 rounded-full glass-cute flex items-center justify-center text-sm font-bold text-kawaii-plum">🔊</button>
+            </div>
+            <div class="viewport-theme-controls glass-cute px-2.5 py-1.5 rounded-full flex items-center gap-1">
+              <span class="text-[10px] font-extrabold text-kawaii-plumSoft mr-1">Fundo:</span>
+              <button type="button" data-bg-theme="pastel" class="bg-theme-btn px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#D9468F] text-white">Pastel</button>
+              <button type="button" data-bg-theme="lilac" class="bg-theme-btn px-2.5 py-1 rounded-full text-[10px] font-bold bg-white border border-[#E6D5E2] text-kawaii-plum">Lilás</button>
+              <button type="button" data-bg-theme="graphite" class="bg-theme-btn px-2.5 py-1 rounded-full text-[10px] font-bold bg-white border border-[#E6D5E2] text-kawaii-plum">Grafite</button>
+              <button type="button" data-bg-theme="midnight" class="bg-theme-btn px-2.5 py-1 rounded-full text-[10px] font-bold bg-white border border-[#E6D5E2] text-kawaii-plum">Noite</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="threeCanvasContainer" class="absolute inset-0 z-0"></div>
+
+        <div class="relative z-10 p-3 sm:p-4">
+          <div class="glass-cute rounded-3xl p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card">
+            <div class="space-y-0.5">
+              <div id="summaryText" class="text-xs sm:text-sm font-display font-bold text-kawaii-plum">Chaveiro com Nome • "LETRA"</div>
+              <div class="text-[11px] font-semibold text-kawaii-plumSoft">Valor e prazo definitivos sujeitos à confirmação da loja.</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="text-[10px] font-extrabold uppercase text-kawaii-plumSoft">Preço estimado</div>
+                <div id="estimatedPriceText" class="font-display font-bold text-lg text-[#D9468F]">R$ 0,00</div>
+              </div>
+              <button id="btnAddToCart" type="button" class="btn-pill-cute px-5 py-3 rounded-full bg-gradient-to-r from-[#D9468F] to-[#7C5DFA] text-white font-display font-bold text-xs shadow-pill whitespace-nowrap">Adicionar ao carrinho 💖</button>
+              <button id="btnOpenCartBottom" type="button" class="btn-pill-cute px-3.5 py-3 rounded-full bg-white border border-[#E6D5E2] text-xs font-bold text-kawaii-plum flex items-center gap-1">
+                <span>🛍️</span>
+                <span id="cartCountBottom">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="productGalleryModal" class="product-gallery-modal hidden fixed inset-0 z-[70] flex items-center justify-center bg-[#211626]/85 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="productGalleryTitle" aria-hidden="true">
+    <div class="product-gallery-panel relative w-full max-w-5xl rounded-3xl bg-white p-3 sm:p-5 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between gap-3 px-1">
+        <h2 id="productGalleryTitle" class="min-w-0 truncate font-display text-lg font-bold text-kawaii-plum"></h2>
+        <button id="productGalleryClose" type="button" aria-label="Fechar galeria" class="product-gallery-close flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F8F1F6] text-lg font-bold text-kawaii-plum">✕</button>
+      </div>
+      <div class="product-gallery-stage relative overflow-hidden rounded-2xl bg-[#F8F1F6]">
+        <button id="productGalleryPrevious" type="button" aria-label="Foto anterior" class="product-gallery-arrow product-gallery-arrow-previous hidden">←</button>
+        <img id="productGalleryImage" alt="" class="h-full w-full object-contain" />
+        <button id="productGalleryNext" type="button" aria-label="Próxima foto" class="product-gallery-arrow product-gallery-arrow-next hidden">→</button>
+      </div>
+      <div id="productGalleryCounter" class="pt-3 text-center text-xs font-extrabold text-kawaii-plumSoft"></div>
+    </div>
+  </div>
+
+  <!-- DRAWER DO CARRINHO -->
+  <div id="cartDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex justify-end">
+    <div class="w-full max-w-md bg-white h-full flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-[#E6D5E2] flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-kawaii-plum">Seu Carrinho 🛍️</h3>
+        <button id="btnCloseCart" type="button" class="w-9 h-9 rounded-full bg-[#F8F1F6] font-bold text-kawaii-plum">✕</button>
+      </div>
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3 custom-scroll"></div>
+      <div class="p-5 border-t border-[#E6D5E2] bg-[#F8F1F6] space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase text-kawaii-plumSoft">Total estimado</span>
+          <span id="cartTotalText" class="font-display font-bold text-xl text-[#D9468F]">R$ 0,00</span>
+        </div>
+        <button id="btnCheckoutWhatsapp" type="button" class="w-full py-3.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white font-display font-bold text-sm shadow-md">
+          Finalizar pelo WhatsApp 💬
+        </button>
+        <p class="text-[10px] leading-relaxed text-kawaii-plumSoft text-center">Se o navegador não compartilhar as fotos junto com o pedido, elas serão baixadas para anexar no WhatsApp.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/app.js"></script>
+</body>
+</html>
